@@ -4,7 +4,7 @@ require_relative "lib/t/version"
 
 Gem::Specification.new do |spec|
   spec.add_dependency "cgi", ">= 0.2"
-  spec.add_dependency "geocoder", "~> 1.8"
+  spec.add_dependency "geocoder", "~> 1.8", ">= 1.8.7"
   spec.add_dependency "htmlentities", "~> 4.3"
   spec.add_dependency "launchy", "~> 3.0"
   spec.add_dependency "oauth", "~> 1.1"

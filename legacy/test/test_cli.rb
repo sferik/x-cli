@@ -2288,7 +2288,7 @@ class TestCLI < TTestCase
     stub_v2_get("tweets/263813522369159169").to_return(v2_return("v2/status_with_mention.json"))
     stub_v2_post("tweets").to_return(v2_return("v2/post_response.json"))
     stub_request(:get, "http://checkip.dyndns.org/").to_return(body: fixture("checkip.html"), headers: {content_type: "text/html"})
-    stub_request(:get, "http://ipinfo.io/50.131.22.169/geo").to_return(body: fixture("ipinfo.json"), headers: {content_type: "application/json"})
+    stub_request(:get, "https://ipinfo.io/50.131.22.169/geo").to_return(body: fixture("ipinfo.json"), headers: {content_type: "application/json"})
   end
 
   def test_reply_fetches_tweet
@@ -2316,7 +2316,7 @@ class TestCLI < TTestCase
     reply_stubs
     @cli.reply("263813522369159169", "Testing")
 
-    assert_not_requested(:get, "http://ipinfo.io/50.131.22.169/geo")
+    assert_not_requested(:get, "https://ipinfo.io/50.131.22.169/geo")
   end
 
   def test_reply_has_the_correct_output
@@ -3038,7 +3038,7 @@ class TestCLI < TTestCase
 
   def my_location_stubs
     stub_request(:get, "http://checkip.dyndns.org/").to_return(body: fixture("checkip.html"), headers: {content_type: "text/html"})
-    stub_request(:get, "http://ipinfo.io/50.131.22.169/geo").to_return(body: fixture("ipinfo.json"), headers: {content_type: "application/json"})
+    stub_request(:get, "https://ipinfo.io/50.131.22.169/geo").to_return(body: fixture("ipinfo.json"), headers: {content_type: "application/json"})
   end
 
   def test_my_location_has_the_correct_output
@@ -3194,7 +3194,7 @@ class TestCLI < TTestCase
     stub_v2_current_user
     stub_v2_post("tweets").to_return(v2_return("v2/post_response.json"))
     stub_request(:get, "http://checkip.dyndns.org/").to_return(body: fixture("checkip.html"), headers: {content_type: "text/html"})
-    stub_request(:get, "http://ipinfo.io/50.131.22.169/geo").to_return(body: fixture("ipinfo.json"), headers: {content_type: "application/json"})
+    stub_request(:get, "https://ipinfo.io/50.131.22.169/geo").to_return(body: fixture("ipinfo.json"), headers: {content_type: "application/json"})
   end
 
   def test_update_posts_tweet
@@ -3215,7 +3215,7 @@ class TestCLI < TTestCase
     update_stubs
     @cli.update("Testing")
 
-    assert_not_requested(:get, "http://ipinfo.io/50.131.22.169/geo")
+    assert_not_requested(:get, "https://ipinfo.io/50.131.22.169/geo")
   end
 
   def test_update_has_the_correct_output
@@ -3753,7 +3753,7 @@ class TestCLI < TTestCase
 
   def test_my_location_with_nil_location
     stub_request(:get, "http://checkip.dyndns.org/").to_return(body: fixture("checkip.html"), headers: {content_type: "text/html"})
-    stub_request(:get, "http://ipinfo.io/50.131.22.169/geo").to_return(status: 404, body: "", headers: {content_type: "application/json"})
+    stub_request(:get, "https://ipinfo.io/50.131.22.169/geo").to_return(status: 404, body: "", headers: {content_type: "application/json"})
     @cli.my_location
 
     assert_includes($stderr.string, "Could not determine your location.")
