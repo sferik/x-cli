@@ -15,10 +15,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  cli:
-    name: CLI cargo mutant
+  # On a pull request, only check the mutants in code the pull request changed. Changes that only touch tests are
+  # covered by the full run on main.
+  cli_changed:
+    name: CLI cargo mutant (changed code)
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v2
+        with:
+          rustflags: ""
+
+      - name: Install cargo-mutants
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants
+
+      - name: Mutant check
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git diff "origin/$BASE_REF...HEAD" > "$RUNNER_TEMP/changes.diff"
+          cargo mutant --check --all-features --no-times --in-diff "$RUNNER_TEMP/changes.diff"
+
+  # Everywhere else, check every mutant, split across shards.
+  cli_full:
+    name: CLI cargo mutant (shard ${{ matrix.shard }} of 4)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
 
     steps:
       - name: Checkout
@@ -30,11 +67,16 @@ jobs:
           rustflags: ""
 
       - name: Install cargo-mutants
-        run: cargo install cargo-mutants --locked
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants
 
       - name: Mutant check
-        run: cargo mutant --check --all-features --no-times
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: cargo mutant --check --all-features --no-times --shard "$SHARD/4" --sharding round-robin
 
+  # x-api takes about a minute in full, so it isn't sharded.
   x_api:
     name: x-api cargo mutant
     runs-on: ubuntu-latest
@@ -43,6 +85,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
 
       - name: Setup Rust
         uses: actions-rust-lang/setup-rust-toolchain@v2
@@ -50,7 +94,18 @@ jobs:
           rustflags: ""
 
       - name: Install cargo-mutants
-        run: cargo install cargo-mutants --locked
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-mutants
 
       - name: Mutant check
-        run: cargo mutant --check --all-features --no-times --manifest-path x-api/Cargo.toml
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          args=(--check --all-features --no-times --manifest-path x-api/Cargo.toml)
+          if [ -n "$BASE_REF" ]; then
+            # The diff's paths have to be relative to the x-api crate
+            git diff --relative=x-api "origin/$BASE_REF...HEAD" > "$RUNNER_TEMP/changes.diff"
+            args+=(--in-diff "$RUNNER_TEMP/changes.diff")
+          fi
+          cargo mutant "${args[@]}"
