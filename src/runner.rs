@@ -4805,7 +4805,7 @@ fn distance_of_time_in_words(from: DateTime<Utc>, to: DateTime<Utc>) -> String {
     } else if minutes < 2.0 {
         "a minute".to_string()
     } else if minutes < 60.0 {
-        format!("{} minutes", minutes.round() as i64)
+        format!("{} minutes", minutes as i64)
     } else if minutes < 120.0 {
         "an hour".to_string()
     } else if minutes < 1410.0 {
@@ -5618,6 +5618,14 @@ mod tests {
         let users = extract_users(&unknown);
 
         assert!(users.is_empty());
+    }
+
+    #[test]
+    fn distance_of_time_in_words_does_not_round_up_to_sixty_minutes() {
+        let to = Utc::now();
+        let from = to - Duration::seconds(59 * 60 + 50);
+
+        assert_eq!(distance_of_time_in_words(from, to), "59 minutes");
     }
 
     #[test]
