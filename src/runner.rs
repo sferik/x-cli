@@ -5087,14 +5087,26 @@ fn strip_at(value: &str) -> String {
 }
 
 fn extract_mentions(text: &str) -> Vec<String> {
+    let is_screen_name_char = |ch: char| ch.is_ascii_alphanumeric() || ch == '_';
+    let chars = text.chars().collect::<Vec<_>>();
     let mut mentions = Vec::new();
-    for token in text.split_whitespace() {
-        let candidate =
-            token.trim_matches(|ch: char| !ch.is_ascii_alphanumeric() && ch != '_' && ch != '@');
-        if let Some(stripped) = candidate.strip_prefix('@')
-            && !stripped.is_empty()
-        {
-            mentions.push(stripped.to_string());
+    for (index, &ch) in chars.iter().enumerate() {
+        if ch != '@' && ch != '＠' {
+            continue;
+        }
+        if index > 0 {
+            let previous = chars[index - 1];
+            if is_screen_name_char(previous) || "!#$%&*@＠".contains(previous) {
+                continue;
+            }
+        }
+        let screen_name = chars[index + 1..]
+            .iter()
+            .take_while(|&&next| is_screen_name_char(next))
+            .take(20)
+            .collect::<String>();
+        if !screen_name.is_empty() {
+            mentions.push(screen_name);
         }
     }
     mentions
@@ -5618,6 +5630,18 @@ mod tests {
         let users = extract_users(&unknown);
 
         assert!(users.is_empty());
+    }
+
+    #[test]
+    fn extract_mentions_stops_at_non_screen_name_characters() {
+        let mentions = extract_mentions(
+            "@alice's idea, cc (@bob/@carol) ＠dave x!@eve me@example.com @abcdefghijklmnopqrstuvwxyz",
+        );
+
+        assert_eq!(
+            mentions,
+            vec!["alice", "bob", "carol", "dave", "abcdefghijklmnopqrst"]
+        );
     }
 
     #[test]
