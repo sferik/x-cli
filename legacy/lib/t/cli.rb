@@ -523,8 +523,7 @@ module T
     def open(user)
       require "launchy"
       if options["id"]
-        user = x_user(user.to_i)
-        open_or_print(user["url"], dry_run: options["display-uri"])
+        open_or_print("https://twitter.com/i/user/#{user.to_i}", dry_run: options["display-uri"])
       elsif options["status"]
         status = x_status(user.to_i)
         open_or_print(status["url"], dry_run: options["display-uri"])

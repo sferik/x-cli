@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Open the user's profile with `t open --id`, as documented, instead of the website their profile links to (reported by [张延坤 (Yankun Zhang)](https://github.com/Zykis1024))
+
 ### Changed
 
 - **Breaking:** Bump required Ruby version to >= 3.4, which the x gem 1.0 requires

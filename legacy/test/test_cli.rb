@@ -2214,11 +2214,12 @@ class TestCLI < TTestCase
   end
 
   def test_open_with_id
-    @cli.options = @cli.options.merge("display-uri" => true, "id" => true)
-    stub_v2_user_by_id("420")
-    @cli.open("420")
+    @cli.options = @cli.options.merge("id" => true)
+    opened = nil
+    require "launchy"
+    Launchy.stub(:open, ->(uri, _options) { opened = uri }) { @cli.open("420") }
 
-    assert_requested(:get, v2_pattern("users/420"))
+    assert_equal("https://twitter.com/i/user/420", opened)
   end
 
   def test_open_with_status_requests_resource
