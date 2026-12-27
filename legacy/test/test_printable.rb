@@ -165,7 +165,7 @@ class TestPrintable < TTestCase
 
   def test_print_csv_user_outputs_nil_for_status_when_user_has_no_status
     said = []
-    @probe.define_singleton_method(:say) { |v| said << v }
+    @probe.define_singleton_method(:say_csv) { |v| said << v }
     Timecop.freeze(Time.utc(2011, 11, 24, 16, 20, 0)) do
       T.utc_offset = -28_800
       @probe.send(:print_csv_user, user_without_status)

@@ -1,10 +1,12 @@
 require "thor"
 require "t/rcfile"
 require "t/requestable"
+require "t/safe_output"
 
 module T
   class Set < Thor
     include T::Requestable
+    include T::SafeOutput
 
     check_unknown_options!
 

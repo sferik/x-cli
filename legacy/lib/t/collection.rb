@@ -3,6 +3,7 @@ require "t/collectable"
 require "t/printable"
 require "t/rcfile"
 require "t/requestable"
+require "t/safe_output"
 require "t/utils"
 
 module T
@@ -10,6 +11,7 @@ module T
     include T::Collectable
     include T::Printable
     include T::Requestable
+    include T::SafeOutput
     include T::Utils
 
     check_unknown_options!

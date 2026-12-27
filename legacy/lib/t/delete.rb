@@ -1,11 +1,13 @@
 require "thor"
 require "t/rcfile"
 require "t/requestable"
+require "t/safe_output"
 require "t/utils"
 
 module T
   class Delete < Thor
     include T::Requestable
+    include T::SafeOutput
     include T::Utils
 
     check_unknown_options!

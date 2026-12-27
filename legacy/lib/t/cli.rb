@@ -11,6 +11,7 @@ require "t/list"
 require "t/printable"
 require "t/rcfile"
 require "t/requestable"
+require "t/safe_output"
 require "t/search"
 require "t/set"
 require "t/stream"
@@ -22,6 +23,7 @@ module T
     include T::Collectable
     include T::Printable
     include T::Requestable
+    include T::SafeOutput
     include T::Utils
 
     DEFAULT_NUM_RESULTS = 20
@@ -883,8 +885,8 @@ module T
     def format_direct_messages(messages, &)
       if options["csv"]
         require "csv"
-        say DIRECT_MESSAGE_HEADINGS.to_csv unless messages.empty?
-        messages.each { |dm| say [dm["id"], csv_formatted_time(dm), yield(dm), decode_full_text(dm)].to_csv }
+        say_csv DIRECT_MESSAGE_HEADINGS unless messages.empty?
+        messages.each { |dm| say_csv [dm["id"], csv_formatted_time(dm), yield(dm), decode_full_text(dm)] }
       elsif options["long"]
         array = messages.collect { |dm| [dm["id"], ls_formatted_time(dm), "@#{yield(dm)}", decode_full_text(dm).gsub(/\n+/, " ")] }
         format = options["format"] || Array.new(DIRECT_MESSAGE_HEADINGS.size) { "%s" }
@@ -932,8 +934,8 @@ module T
       status_headings = ["ID", "Posted at", "Screen name", "Text", "Retweets", "Favorites", "Source", "Location"]
       if options["csv"]
         require "csv"
-        say status_headings.to_csv
-        say [status["id"], csv_formatted_time(status), status["user"]["screen_name"], decode_full_text(status), status["retweet_count"], status["favorite_count"], strip_tags(status["source"].to_s), location].to_csv
+        say_csv status_headings
+        say_csv [status["id"], csv_formatted_time(status), status["user"]["screen_name"], decode_full_text(status), status["retweet_count"], status["favorite_count"], strip_tags(status["source"].to_s), location]
       elsif options["long"]
         array = [status["id"], ls_formatted_time(status), "@#{status['user']['screen_name']}", decode_full_text(status).gsub(/\n+/, " "), status["retweet_count"], status["favorite_count"], strip_tags(status["source"].to_s), location]
         format = options["format"] || Array.new(status_headings.size) { "%s" }
@@ -1011,8 +1013,8 @@ module T
     def format_trend_locations(places)
       if options["csv"]
         require "csv"
-        say TREND_HEADINGS.to_csv unless places.empty?
-        places.each { |place| say [place["woeid"], place["parent_id"], place["place_type"], place["name"], place["country"]].to_csv }
+        say_csv TREND_HEADINGS unless places.empty?
+        places.each { |place| say_csv [place["woeid"], place["parent_id"], place["place_type"], place["name"], place["country"]] }
       elsif options["long"]
         array = places.collect { |place| [place["woeid"], place["parent_id"], place["place_type"], place["name"], place["country"]] }
         format = options["format"] || Array.new(TREND_HEADINGS.size) { "%s" }

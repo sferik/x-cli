@@ -25,8 +25,8 @@ module T
         require "t/identicon"
         icon = Identicon.for_user_name(from_user)
 
-        lines = wrapped(HTMLEntities.new.decode(message), indent: 2, width: Thor::Shell::Terminal.terminal_width - (6 + 5))
-        lines.unshift(set_color("  @#{from_user}", :bold, :yellow))
+        lines = wrapped(SafeOutput.strip(HTMLEntities.new.decode(message)), indent: 2, width: Thor::Shell::Terminal.terminal_width - (6 + 5))
+        lines.unshift(set_color(SafeOutput.strip("  @#{from_user}"), :bold, :yellow))
         lines.concat(Array.new([3 - lines.length, 0].max) { "" })
 
         $stdout.puts(lines.zip(icon.lines).map { |x, i| "  #{i || '      '}#{x}" })

@@ -1,5 +1,6 @@
 use crate::manifest::{clap_command, legacy_app_spec};
 use crate::rcfile::{Credentials, RcFile, RcFileError, default_profile_path};
+use crate::safe_output::SafeWriter;
 use base64::Engine;
 use chrono::{DateTime, Duration, Local, TimeZone, Utc};
 use clap::{ArgMatches, Command as ClapCommand};
@@ -68,7 +69,22 @@ where
     I: IntoIterator<Item = T>,
     T: Into<OsString> + Clone,
 {
-    run_with_optional_backend(args, out, err, None)
+    run_with_optional_backend(args, out, err, false, None)
+}
+
+/// Runs with standard output, where `terminal` is whether it's one. CSV is
+/// made safe to show there too.
+pub fn run_with_stdout<I, T>(
+    args: I,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    terminal: bool,
+) -> i32
+where
+    I: IntoIterator<Item = T>,
+    T: Into<OsString> + Clone,
+{
+    run_with_optional_backend(args, out, err, terminal, None)
 }
 
 pub fn run_with_backend<I, T>(
@@ -81,13 +97,14 @@ where
     I: IntoIterator<Item = T>,
     T: Into<OsString> + Clone,
 {
-    run_with_optional_backend(args, out, err, Some(backend))
+    run_with_optional_backend(args, out, err, false, Some(backend))
 }
 
 fn run_with_optional_backend<I, T>(
     args: I,
     out: &mut dyn Write,
     err: &mut dyn Write,
+    terminal: bool,
     backend_override: Option<&mut dyn Backend>,
 ) -> i32
 where
@@ -149,6 +166,13 @@ where
         .get_many::<String>("args")
         .map(|values| values.cloned().collect::<Vec<_>>())
         .unwrap_or_default();
+
+    // CSV for a file or another program is data, which should be exact, and
+    // the matrix has colors of its own (and prints only kana).
+    let verbatim = (opt_bool(leaf, "csv") && !terminal)
+        || path.last().is_some_and(|command| command == "matrix");
+    let out: &mut dyn Write = &mut SafeWriter::new(out, verbatim);
+    let err: &mut dyn Write = &mut SafeWriter::new(err, false);
 
     let result = match execute_local_command(&path, leaf, &args, &context, out) {
         Ok(Some(exit_code)) => Ok(exit_code),
@@ -5485,6 +5509,69 @@ mod tests {
                 .iter()
                 .any(|call| call.path == "/1.1/direct_messages/events/list.json")
         );
+    }
+
+    const ESCAPES: &str = "hi \u{1b}]0;title\u{7} \u{1b}[2J\u{9b}31m end";
+    const STRIPPED: &str = "hi ]0;title [2J31m end";
+
+    fn timeline_with_escapes(args: &[&str], terminal: bool) -> String {
+        let mut backend = MockBackend::new();
+        backend.enqueue_json_response(
+            "GET",
+            "/2/users/me",
+            json!({"data": {"id": "99", "username": "testcli"}}),
+        );
+        backend.enqueue_json_response(
+            "GET",
+            "/2/users/99/timelines/reverse_chronological",
+            json!({
+                "data": [{
+                    "id": "1",
+                    "created_at": "2011-04-06T19:13:37.000Z",
+                    "text": ESCAPES,
+                    "author_id": "42"
+                }],
+                "includes": {"users": [{"id": "42", "username": "alice"}]}
+            }),
+        );
+        let mut stdout = Vec::new();
+        let mut stderr = Vec::new();
+        let args = ["x", "timeline"].iter().chain(args);
+        let code =
+            run_with_optional_backend(args, &mut stdout, &mut stderr, terminal, Some(&mut backend));
+        assert_eq!(code, 0, "stderr was: {}", String::from_utf8_lossy(&stderr));
+        String::from_utf8(stdout).expect("utf8")
+    }
+
+    #[test]
+    fn strips_control_characters_from_tweets() {
+        for terminal in [true, false] {
+            for args in [&[][..], &["--long"]] {
+                let output = timeline_with_escapes(args, terminal);
+                assert!(output.contains(STRIPPED), "{args:?}: {output:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn strips_control_characters_from_csv_only_in_a_terminal() {
+        let output = timeline_with_escapes(&["--csv"], true);
+        assert!(output.contains(STRIPPED), "{output:?}");
+
+        let output = timeline_with_escapes(&["--csv"], false);
+        assert!(output.contains(ESCAPES), "{output:?}");
+    }
+
+    #[test]
+    fn strips_control_characters_from_errors() {
+        let mut backend = FailingBackend::new("400: bad \u{1b}[2Jrequest");
+        let mut stdout = Vec::new();
+        let mut stderr = Vec::new();
+        let code = run_with_backend(["x", "timeline"], &mut stdout, &mut stderr, &mut backend);
+
+        assert_eq!(code, 1);
+        let stderr = String::from_utf8(stderr).expect("utf8");
+        assert!(stderr.contains("bad [2Jrequest"), "{stderr:?}");
     }
 
     #[test]

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- Strip control characters from everything printed, so a tweet, name, bio, or message can't send escape sequences to your terminal; CSV written to a file or another program is left as it is (reported by [张延坤 (Yankun Zhang)](https://github.com/Zykis1024))
 - Open the user's profile with `t open --id`, as documented, instead of the website their profile links to (reported by [张延坤 (Yankun Zhang)](https://github.com/Zykis1024))
 
 ### Changed

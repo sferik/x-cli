@@ -2,12 +2,14 @@ require "thor"
 require "t/printable"
 require "t/rcfile"
 require "t/requestable"
+require "t/safe_output"
 require "t/utils"
 
 module T
   class Stream < Thor
     include T::Printable
     include T::Requestable
+    include T::SafeOutput
     include T::Utils
 
     TWEET_HEADINGS_FORMATTING = [
@@ -155,7 +157,7 @@ module T
     def print_stream_headings
       if options["csv"]
         require "csv"
-        say TWEET_HEADINGS.to_csv
+        say_csv TWEET_HEADINGS
       elsif options["long"] && $stdout.tty?
         headings = Array.new(TWEET_HEADINGS.size) do |index|
           TWEET_HEADINGS_FORMATTING[index] % TWEET_HEADINGS[index]

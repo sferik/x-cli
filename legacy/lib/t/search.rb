@@ -3,6 +3,7 @@ require "t/collectable"
 require "t/printable"
 require "t/rcfile"
 require "t/requestable"
+require "t/safe_output"
 require "t/utils"
 
 module T
@@ -10,6 +11,7 @@ module T
     include T::Collectable
     include T::Printable
     include T::Requestable
+    include T::SafeOutput
     include T::Utils
 
     DEFAULT_NUM_RESULTS = 20
@@ -174,7 +176,7 @@ module T
     def print_search_results(tweets)
       if options["csv"]
         require "csv"
-        say TWEET_HEADINGS.to_csv unless tweets.empty?
+        say_csv TWEET_HEADINGS unless tweets.empty?
         tweets.each { |tweet| print_csv_tweet(tweet) }
       elsif options["long"]
         array = tweets.collect { |tweet| build_long_tweet(tweet) }

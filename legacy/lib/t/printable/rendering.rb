@@ -37,17 +37,17 @@ module T
 
       def print_csv_list(list)
         require "csv"
-        say [list["id"], csv_formatted_time(list), list["user"]["screen_name"], list["slug"], list["member_count"], list["subscriber_count"], list["mode"], list["description"]].to_csv
+        say_csv [list["id"], csv_formatted_time(list), list["user"]["screen_name"], list["slug"], list["member_count"], list["subscriber_count"], list["mode"], list["description"]]
       end
 
       def print_csv_tweet(tweet)
         require "csv"
-        say [tweet["id"], csv_formatted_time(tweet), tweet["user"]["screen_name"], decode_full_text(tweet)].to_csv
+        say_csv [tweet["id"], csv_formatted_time(tweet), tweet["user"]["screen_name"], decode_full_text(tweet)]
       end
 
       def print_csv_user(user)
         require "csv"
-        say [user["id"], csv_formatted_time(user), csv_formatted_time(user["status"]), user["statuses_count"], user["favorites_count"], user["listed_count"], user["friends_count"], user["followers_count"], user["screen_name"], user["name"], user["verified"], user["protected"], user["description"], user["status"] ? user["status"]["full_text"] : nil, user["location"], user["url"]].to_csv
+        say_csv [user["id"], csv_formatted_time(user), csv_formatted_time(user["status"]), user["statuses_count"], user["favorites_count"], user["listed_count"], user["friends_count"], user["followers_count"], user["screen_name"], user["name"], user["verified"], user["protected"], user["description"], user["status"] ? user["status"]["full_text"] : nil, user["location"], user["url"]]
       end
 
       def print_attribute(array, attribute)

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Strip control characters from everything printed, so a post, name, bio
+  or message can't send escape sequences to your terminal. CSV written to
+  a file or another program is left as it is. Reported by
+  [张延坤 (Yankun Zhang)](https://github.com/Zykis1024).
+
 ## [6.0.0] - 2026-03-02
 
 ### Added

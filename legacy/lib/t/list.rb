@@ -3,6 +3,7 @@ require "t/collectable"
 require "t/printable"
 require "t/rcfile"
 require "t/requestable"
+require "t/safe_output"
 require "t/utils"
 
 module T
@@ -10,6 +11,7 @@ module T
     include T::Collectable
     include T::Printable
     include T::Requestable
+    include T::SafeOutput
     include T::Utils
 
     DEFAULT_NUM_RESULTS = 20
@@ -53,8 +55,8 @@ module T
       list = x_list(owner, list_name)
       if options["csv"]
         require "csv"
-        say ["ID", "Description", "Slug", "Screen name", "Created at", "Members", "Subscribers", "Following", "Mode", "URL"].to_csv
-        say [list["id"], list["description"], list["slug"], list["user"]["screen_name"], csv_formatted_time(list), list["member_count"], list["subscriber_count"], !!list["following"], list["mode"], list["uri"]].to_csv
+        say_csv ["ID", "Description", "Slug", "Screen name", "Created at", "Members", "Subscribers", "Following", "Mode", "URL"]
+        say_csv [list["id"], list["description"], list["slug"], list["user"]["screen_name"], csv_formatted_time(list), list["member_count"], list["subscriber_count"], !!list["following"], list["mode"], list["uri"]]
       else
         array = []
         array << ["ID", list["id"].to_s]

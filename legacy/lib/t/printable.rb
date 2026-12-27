@@ -38,7 +38,7 @@ module T
     def format_lists(lists)
       if options["csv"]
         require "csv"
-        say LIST_HEADINGS.to_csv unless lists.empty?
+        say_csv LIST_HEADINGS unless lists.empty?
         lists.each { |list| print_csv_list(list) }
       elsif options["long"]
         array = lists.collect { |list| build_long_list(list) }
@@ -66,7 +66,7 @@ module T
     def format_tweets(tweets)
       if options["csv"]
         require "csv"
-        say TWEET_HEADINGS.to_csv unless tweets.empty?
+        say_csv TWEET_HEADINGS unless tweets.empty?
         tweets.each { |tweet| print_csv_tweet(tweet) }
       elsif options["long"]
         array = tweets.collect { |tweet| build_long_tweet(tweet) }
@@ -93,7 +93,7 @@ module T
     def format_users(users)
       if options["csv"]
         require "csv"
-        say USER_HEADINGS.to_csv unless users.empty?
+        say_csv USER_HEADINGS unless users.empty?
         users.each { |user| print_csv_user(user) }
       elsif options["long"]
         array = users.collect { |user| build_long_user(user) }

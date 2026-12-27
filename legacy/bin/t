@@ -14,7 +14,7 @@ def pute(*args)
   first = args.shift.dup
   first.insert(0, "#{$PROGRAM_NAME}: ")
   args.unshift(first)
-  abort(args.join("\n"))
+  abort(T::SafeOutput.strip(args.join("\n")))
 end
 
 begin
